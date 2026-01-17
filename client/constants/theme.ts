@@ -1,30 +1,46 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
+const primaryColor = "#E85D75";
+const primaryColorDark = "#F06B82";
 
 export const Colors = {
   light: {
-    text: "#11181C",
+    text: "#1A202C",
+    textSecondary: "#718096",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#687076",
-    tabIconSelected: tintColorLight,
-    link: "#007AFF",
-    backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    tabIconDefault: "#718096",
+    tabIconSelected: primaryColor,
+    link: primaryColor,
+    backgroundRoot: "#FAFAFA",
+    backgroundDefault: "#FFFFFF",
+    backgroundSecondary: "#F7FAFC",
+    backgroundTertiary: "#EDF2F7",
+    border: "#E2E8F0",
+    success: "#48BB78",
+    error: "#F56565",
+    hostAlex: "#6B46C1",
+    hostSam: "#3182CE",
+    userBubble: primaryColor,
+    aiBubble: "#F7FAFC",
   },
   dark: {
-    text: "#ECEDEE",
+    text: "#F7FAFC",
+    textSecondary: "#A0AEC0",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9BA1A6",
-    tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    tabIconDefault: "#718096",
+    tabIconSelected: primaryColorDark,
+    link: primaryColorDark,
+    backgroundRoot: "#1A202C",
+    backgroundDefault: "#2D3748",
+    backgroundSecondary: "#2D3748",
+    backgroundTertiary: "#4A5568",
+    border: "#4A5568",
+    success: "#68D391",
+    error: "#FC8181",
+    hostAlex: "#9F7AEA",
+    hostSam: "#63B3ED",
+    userBubble: primaryColorDark,
+    aiBubble: "#2D3748",
   },
 };
 
@@ -51,27 +67,33 @@ export const BorderRadius = {
   "2xl": 40,
   "3xl": 50,
   full: 9999,
+  chatBubble: 20,
 };
 
 export const Typography = {
-  h1: {
+  display: {
     fontSize: 32,
     lineHeight: 40,
     fontWeight: "700" as const,
   },
-  h2: {
-    fontSize: 28,
-    lineHeight: 36,
-    fontWeight: "700" as const,
-  },
-  h3: {
+  h1: {
     fontSize: 24,
     lineHeight: 32,
+    fontWeight: "700" as const,
+  },
+  h2: {
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: "600" as const,
+  },
+  h3: {
+    fontSize: 18,
+    lineHeight: 26,
     fontWeight: "600" as const,
   },
   h4: {
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: "600" as const,
   },
   body: {
@@ -84,6 +106,11 @@ export const Typography = {
     lineHeight: 20,
     fontWeight: "400" as const,
   },
+  caption: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "400" as const,
+  },
   link: {
     fontSize: 16,
     lineHeight: 24,
@@ -93,13 +120,9 @@ export const Typography = {
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
   },
   default: {
