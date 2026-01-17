@@ -13,7 +13,6 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system";
 import * as Haptics from "expo-haptics";
 import Animated, {
   FadeInDown,
@@ -138,7 +137,7 @@ function DocumentCard({
           <ThemedText
             style={[styles.documentMeta, { color: theme.textSecondary }]}
           >
-            {formatFileSize(item.fileSize)} • {formatDate(item.createdAt)}
+            {formatFileSize(item.fileSize)} - {formatDate(item.createdAt)}
           </ThemedText>
         </View>
         <Pressable
@@ -153,29 +152,61 @@ function DocumentCard({
   );
 }
 
-function EmptyState({ onUpload }: { onUpload: () => void }) {
+function EmptyState({ onUpload, isUploading }: { onUpload: () => void; isUploading: boolean }) {
   const { theme } = useTheme();
 
   return (
     <View style={styles.emptyContainer}>
-      <Image source={emptyDocumentsImage} style={styles.emptyImage} />
+      <Image source={emptyDocumentsImage} style={styles.emptyImage} resizeMode="contain" />
       <ThemedText type="h2" style={styles.emptyTitle}>
         No Documents Yet
       </ThemedText>
       <ThemedText
         style={[styles.emptySubtitle, { color: theme.textSecondary }]}
       >
-        Upload PDFs or text files to get started
+        Upload text files to get started
       </ThemedText>
       <Pressable
         onPress={onUpload}
-        style={[styles.uploadButton, { backgroundColor: theme.link }]}
+        disabled={isUploading}
+        style={[styles.uploadButton, { backgroundColor: theme.link, opacity: isUploading ? 0.7 : 1 }]}
       >
-        <Feather name="upload" size={20} color="#FFFFFF" />
-        <ThemedText style={styles.uploadButtonText}>Upload Document</ThemedText>
+        {isUploading ? (
+          <ActivityIndicator size="small" color="#FFFFFF" />
+        ) : (
+          <Feather name="upload" size={20} color="#FFFFFF" />
+        )}
+        <ThemedText style={styles.uploadButtonText}>
+          {isUploading ? "Uploading..." : "Upload Document"}
+        </ThemedText>
       </Pressable>
     </View>
   );
+}
+
+async function readFileContent(file: DocumentPicker.DocumentPickerAsset): Promise<string> {
+  if (Platform.OS === "web") {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        resolve(result);
+      };
+      reader.onerror = () => reject(reader.error);
+      
+      if (file.file) {
+        reader.readAsText(file.file);
+      } else {
+        fetch(file.uri)
+          .then(res => res.text())
+          .then(resolve)
+          .catch(reject);
+      }
+    });
+  } else {
+    const FileSystem = await import("expo-file-system");
+    return FileSystem.readAsStringAsync(file.uri);
+  }
 }
 
 export default function DocumentsScreen() {
@@ -194,7 +225,7 @@ export default function DocumentsScreen() {
   const handleUpload = useCallback(async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: ["application/pdf", "text/plain", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+        type: ["text/plain", "text/*"],
         copyToCacheDirectory: true,
       });
 
@@ -207,22 +238,14 @@ export default function DocumentsScreen() {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
 
-      let content = "";
-      if (file.mimeType === "text/plain") {
-        content = await FileSystem.readAsStringAsync(file.uri);
-      } else {
-        content = await FileSystem.readAsStringAsync(file.uri, {
-          encoding: FileSystem.EncodingType.Base64,
-        });
-      }
-
+      const content = await readFileContent(file);
       const fileType = file.name.split(".").pop() || "txt";
 
       await uploadMutation.mutateAsync({
         name: file.name,
         content,
         fileType,
-        fileSize: file.size || 0,
+        fileSize: file.size || content.length,
       });
 
       if (Platform.OS !== "web") {
@@ -281,15 +304,15 @@ export default function DocumentsScreen() {
             paddingTop: headerHeight + Spacing.xl,
             paddingBottom: tabBarHeight + Spacing.xl + 80,
           },
-          documents.length === 0 && styles.emptyListContent,
+          documents.length === 0 ? styles.emptyListContent : null,
         ]}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
-        ListEmptyComponent={<EmptyState onUpload={handleUpload} />}
+        ListEmptyComponent={<EmptyState onUpload={handleUpload} isUploading={isUploading} />}
         refreshing={false}
         onRefresh={refetch}
       />
 
-      {documents.length > 0 && (
+      {documents.length > 0 ? (
         <Pressable
           onPress={handleUpload}
           disabled={isUploading}
@@ -307,7 +330,7 @@ export default function DocumentsScreen() {
             <Feather name="plus" size={28} color="#FFFFFF" />
           )}
         </Pressable>
-      )}
+      ) : null}
     </ThemedView>
   );
 }
@@ -323,9 +346,9 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: Spacing.lg,
     gap: Spacing.md,
+    flexGrow: 1,
   },
   emptyListContent: {
-    flex: 1,
     justifyContent: "center",
   },
   documentCard: {
@@ -358,11 +381,12 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: Spacing["2xl"],
   },
   emptyImage: {
-    width: 200,
-    height: 200,
+    width: 180,
+    height: 180,
     marginBottom: Spacing.xl,
   },
   emptyTitle: {
